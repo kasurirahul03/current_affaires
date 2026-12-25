@@ -1,0 +1,32 @@
+name: SSC daily digest
+on:
+  schedule:
+    - cron: '47 23 * * *' # 05:17 IST, next calendar day in India
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ssc-daily
+  cancel-in-progress: false
+jobs:
+  digest:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
+      - name: Live preview without mail
+        if: github.event_name == 'workflow_dispatch' || vars.SSC_SEND != 'yes' || github.run_attempt != 1
+        run: |
+          python3 daily.py
+          echo "Preview succeeded. Gmail was not used." >> "$GITHUB_STEP_SUMMARY"
+      - name: Send one scheduled edition
+        if: github.event_name == 'schedule' && vars.SSC_SEND == 'yes' && github.run_attempt == 1
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python3 daily.py --send

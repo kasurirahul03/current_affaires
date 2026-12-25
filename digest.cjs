@@ -4,7 +4,7 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, c =>
 
 function render({title, points, quiz}) {
   const e = escapeHTML;
-  if (!title || !points?.length || !quiz?.length) throw Error('Incomplete issue');
+  if (!title || !points?.length || !Array.isArray(quiz)) throw Error('Incomplete issue');
   const seen = new Set();
   const facts = points.map(([topic, fact, source, url]) => {
     if (!topic || !fact || !source || !/^https:\/\/[^\s/]+\//i.test(url) || seen.has(fact))
@@ -23,8 +23,8 @@ function render({title, points, quiz}) {
   });
   return '<div style="max-width:620px;margin:auto;font:16px/1.55 Arial;color:#162b40">'+
     '<b style="color:#00685b">SSC CGL · GENERAL AWARENESS</b><h2>'+e(title)+'</h2><ol>'+
-    facts.join('')+'</ol><h3>Quick quiz</h3><ol>'+questions.join('')+
-    '</ol><hr><h3>Answer key</h3>'+answers.join('<br>')+'</div>';
+    facts.join('')+'</ol>'+(questions.length ? '<h3>Quick quiz</h3><ol>'+questions.join('')+
+    '</ol><hr><h3>Answer key</h3>'+answers.join('<br>') : '')+'</div>';
 }
 module.exports = render;
 if (require.main === module) {

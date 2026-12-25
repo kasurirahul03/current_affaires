@@ -1,14 +1,17 @@
-# SSC CGL daily current affairs
+# SSC CGL morning email
 
-The live job runs in ChatGPT Tasks at 05:30 Asia/Kolkata every day with a 06:00 delivery target. Web search gathers dated reports and the connected Gmail account sends the email. No laptop or GitHub Actions runner is needed. Manage the schedule, recipient and permissions in Tasks. This public repository contains the reusable task instructions and a local preview renderer. Editing this repository does not change the live task.
+The GitHub workflow starts at 23:47 UTC (05:17 IST the next day). Delivery by 06:00 IST is a target. GitHub may delay scheduled jobs. Check Actions periodically for failures or disabled schedules.
 
-## Sources
+The Python standard library fetches English releases from PIB Delhi and RSS from The Hindu, The Indian Express and UN News. See FEEDS in daily.py for URLs. The script selects up to 12 topic-matched headlines from yesterday and today in India, removes overlapping items and makes up to five fill-in-the-blank MCQs from recognizable names. These are linked headlines with keyword filters, not independently verified summaries. Topics can be missed. With no eligible headlines the job fails without sending old material.
 
-Check [PIB](https://www.pib.gov.in/), [RBI](https://www.rbi.org.in/), [ISRO](https://www.isro.gov.in/), [MEA](https://www.mea.gov.in/), relevant ministries, official sports bodies and [UN](https://www.un.org/) agencies. Link each item to the specific release. Keep dated revision separate from new developments.
+## Setup
 
-## Preview
+Keep the existing ChatGPT task active during preview. On a Mac with git and GitHub CLI, run bash install.sh from the unzipped package. It uses a temporary clone of kasurirahul03/current_affaires, checks the starting commit and pushes only reviewed project files to main. The current local project stays untouched. It defaults to preview, collects the sender and recipient Gmail addresses and a dedicated 16-character Google app password, then saves them as encrypted Actions secrets GMAIL_USER, DIGEST_TO and GMAIL_APP_PASSWORD. Never share the password in chat or put it in code. A dedicated sending account limits access. Only use this setup if you trust people who can edit workflows.
 
-With Node.js 18+ run `node digest.cjs < example.json > issue.html` and open issue.html. No dependencies or credentials are needed. Each point has a topic, fact, source label and HTTPS URL. Each quiz entry has a question, four distinct choices and the correct answer text. The sample is a short revision issue. The renderer checks structure, not factual accuracy.
+Create an app password at https://myaccount.google.com/apppasswords after enabling two-step verification. Some accounts do not support app passwords. The existing ChatGPT route does not require this.
 
-To reuse the scheduled job, replace the recipient placeholder in task.txt privately and configure one daily task with connected Gmail and web search. Never commit addresses or tokens.
+Check the manual preview in Actions. Only after it succeeds, pause the existing ChatGPT task and run bash enable.sh from this package to enable scheduled mail. Do this after today's email and before the next morning. Manual runs and re-runs never send. The first scheduled delivery is the first live SMTP test. Check Gmail Sent and Actions after that run. If switching back, first set SSC_SEND to no under Settings > Secrets and variables > Actions > Variables. Revoke the app password when no longer required.
 
+## Local check
+
+Run python3 -m unittest -v and python3 daily.py with Python 3.11+ and Node 18+ in the project root. Open issue.html. Local --send uses the three environment variables and sends a real message. Do not use it alongside scheduled delivery. example.json, preview.html and task.txt are previous examples and are not read by the workflow.
